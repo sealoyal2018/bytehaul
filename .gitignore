@@ -1,0 +1,8 @@
+
+# FVM Version Cache
+.fvm/
+downloads/
+.idea/
+.dart_tool/
+.vscode
+build/
