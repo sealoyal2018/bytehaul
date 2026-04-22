@@ -1,4 +1,5 @@
 import 'package:bytehaul/store/torrent_store.dart';
+import 'package:bytehaul/views/home/home_logic.dart';
 import 'package:get_it/get_it.dart';
 
 class Injection {
@@ -8,5 +9,6 @@ class Injection {
     final store = TorrentStore();
     store.initialized();
     GetIt.instance.registerSingleton(store);
+    GetIt.instance.registerFactory(()=> HomeLogic());
   }
 }

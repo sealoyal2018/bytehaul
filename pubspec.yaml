@@ -36,6 +36,8 @@ dependencies:
   cupertino_icons: ^1.0.8
   libtorrent_flutter: ^1.8.2
   get_it: ^9.2.1
+  signals_flutter: ^6.3.0
+  flutter_smart_dialog: ^5.1.0
 
 dev_dependencies:
   flutter_test:
