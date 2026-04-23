@@ -34,31 +34,13 @@ class _HomeViewState extends State<HomeView> {
                 children: [
                   FilledButton.icon(
                     icon: Icon(Icons.add),
-                    style: FilledButton.styleFrom(
-                      padding: EdgeInsets.symmetric(horizontal: 8),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(4.0),
-                      ),
-                      // fixedSize: Size(130, 22),
-                    ),
                     onPressed: logic.incrementCounter,
                     label: Text('添加种子'),
                   ),
                   OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      padding: EdgeInsets.symmetric(horizontal: 8),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(4.0),
-                      ),
-                      side: BorderSide(color: Color(0xFFE1E4E9)),
-                      iconColor: Color(0xFF3A424A),
-                    ),
                     icon: Icon(Icons.add),
-                    onPressed: () {},
-                    label: Text(
-                      "添加链接",
-                      style: TextStyle(color: Color(0xFF3A424A)),
-                    ),
+                    onPressed: logic.newMangetLinkHandle,
+                    label: Text("添加链接"),
                   ),
                 ],
               ),
@@ -106,7 +88,7 @@ class _HomeViewState extends State<HomeView> {
   DataRow _buildRow(BuildContext context, int i) {
     final downloadTask = logic.torrentStore.downloadTasks[i];
     return DataRow(
-      selected: i == logic.selectedRowIndex.value,
+      // selected: i == logic.selectedRowIndex.value,
       onSelectChanged: (value) {
         if (value == true) {
           logic.selectedRowIndex.value = i;
@@ -218,8 +200,25 @@ class _HomeViewState extends State<HomeView> {
     int minutes = remainingSeconds ~/ 60;
     int seconds = remainingSeconds % 60;
 
-    // 按规则拼接格式
-    return '$hours:$minutes:$seconds';
+    var str = "";
+    if (hours < 10) {
+      str = "0$hours";
+    } else {
+      str = "$hours";
+    }
+    if (minutes < 10) {
+      str += ":0$minutes";
+    } else {
+      str += ":$minutes";
+    }
+
+    if (seconds < 10) {
+      str += ":0$seconds";
+    } else {
+      str += ":$seconds";
+    }
+
+    return str;
   }
 
   static Color calcColor(DownloadStatus status) {

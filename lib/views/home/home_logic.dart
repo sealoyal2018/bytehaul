@@ -1,11 +1,13 @@
 import 'package:bytehaul/store/torrent_store.dart';
+import 'package:bytehaul/views/new_magnet_link/new_magnet_link_view.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get_it/get_it.dart';
 import 'package:signals_flutter/signals_core.dart';
 
 class HomeLogic {
   final count = Signal(0);
   final torrentStore = GetIt.I<TorrentStore>();
-  final selectedRowIndex= Signal<int?>(null);
+  final selectedRowIndex = Signal<int?>(null);
 
   void incrementCounter() {
     final url =
@@ -14,4 +16,10 @@ class HomeLogic {
     count.value = count.value + 1;
   }
 
+  void newMangetLinkHandle() async {
+    await SmartDialog.show(
+      clickMaskDismiss: false,
+      builder: (context) => NewMagnetLinkView(),
+    );
+  }
 }

@@ -22,6 +22,8 @@ void main() async {
   runApp(const MyApp());
 }
 
+const fontFamily = "MiSans";
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -58,12 +60,38 @@ class MyApp extends StatelessWidget {
           scrim: AppLightColor.successColor.withOpacity(0.8),
         ),
         // scaffoldBackgroundColor: Color(0xFFF5ECE3),
-        fontFamily: "MiSans",
+        fontFamily: fontFamily,
         dividerColor: Color(0xFF646A71),
         dividerTheme: DividerThemeData(color: Color(0xFFE3E6EB)),
         progressIndicatorTheme: ProgressIndicatorThemeData(
           color: AppLightColor.activeProgressColor,
           linearTrackColor: AppLightColor.inactiveProgressColor,
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            padding: EdgeInsets.symmetric(horizontal: 8),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(4.0),
+            ),
+            textStyle: TextStyle(
+              color: Color(0xFF307AF9),
+              fontFamily: fontFamily,
+            ),
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            padding: EdgeInsets.symmetric(horizontal: 8),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(4.0),
+            ),
+            side: BorderSide(color: Color(0xFFE1E4E9)),
+            iconColor: Color(0xFF3A424A),
+            textStyle: TextStyle(
+              color: Color(0xFF3A424A),
+              fontFamily: fontFamily,
+            ),
+          ),
         ),
       ),
       home: const HomeView(title: 'Flutter Demo Home Page'),
