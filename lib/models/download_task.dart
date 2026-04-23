@@ -7,7 +7,8 @@ class DownloadTask {
   final fileName = Signal<String>('');
   final downlaodedBytes = Signal<int>(0);
   final totalBytes = Signal<int?>(null);
-  final speedBytesPerSecond = Signal<double>(0.0);
+  final speedBytesPerSecond = Signal<int>(0);
+  final peerNumbers = Signal<int>(0);
   final createdAt = Signal<DateTime>(DateTime.now());
   final updatedAt = Signal<DateTime>(DateTime.now());
   final error = Signal<String?>(null);
