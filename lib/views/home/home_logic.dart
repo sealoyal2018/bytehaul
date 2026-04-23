@@ -5,6 +5,7 @@ import 'package:signals_flutter/signals_core.dart';
 class HomeLogic {
   final count = Signal(0);
   final torrentStore = GetIt.I<TorrentStore>();
+  final selectedRowIndex= Signal<int?>(null);
 
   void incrementCounter() {
     final url =

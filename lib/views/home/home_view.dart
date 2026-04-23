@@ -71,6 +71,7 @@ class _HomeViewState extends State<HomeView> {
                   minWidth: 910,
                   smRatio: 0.75,
                   lmRatio: 1.5,
+                  showCheckboxColumn: false,
                   decoration: BoxDecoration(
                     border: BoxBorder.fromLTRB(
                       top: BorderSide(color: Color(0xFFE1F5F8)),
@@ -91,10 +92,7 @@ class _HomeViewState extends State<HomeView> {
                   ],
                   rows: List<DataRow>.generate(
                     logic.torrentStore.downloadTasks.length,
-                    (index) => _buildRow(
-                      context,
-                      logic.torrentStore.downloadTasks[index],
-                    ),
+                    (index) => _buildRow(context, index),
                   ),
                 );
               }),
@@ -105,8 +103,17 @@ class _HomeViewState extends State<HomeView> {
     );
   }
 
-  DataRow _buildRow(BuildContext context, DownloadTask downloadTask) {
+  DataRow _buildRow(BuildContext context, int i) {
+    final downloadTask = logic.torrentStore.downloadTasks[i];
     return DataRow(
+      selected: i == logic.selectedRowIndex.value,
+      onSelectChanged: (value) {
+        if (value == true) {
+          logic.selectedRowIndex.value = i;
+        } else if (i == logic.selectedRowIndex.value) {
+          logic.selectedRowIndex.value = null;
+        }
+      },
       cells: [
         DataCell(
           Watch(
