@@ -6,8 +6,9 @@ class DownloadTask {
   final savePath = Signal<String>('');
   final fileName = Signal<String>('');
   final downlaodedBytes = Signal<int>(0);
-  final totalBytes = Signal<int?>(null);
-  final speedBytesPerSecond = Signal<int>(0);
+  final totalBytes = Signal<int>(0);
+  final downloadRate = Signal<int>(0);
+  final uploadRate = Signal<int>(0);
   final peerNumbers = Signal<int>(0);
   final createdAt = Signal<DateTime>(DateTime.now());
   final updatedAt = Signal<DateTime>(DateTime.now());
@@ -16,8 +17,8 @@ class DownloadTask {
   final kind = Signal<TaskKind>(TaskKind.torrent);
 
   Computed<double> get progress => Computed(() {
-    if (totalBytes.value == null || totalBytes.value == 0) return 0.0;
-    return downlaodedBytes.value / totalBytes.value!;
+    if (totalBytes.value == 0) return 0.0;
+    return downlaodedBytes.value / totalBytes.value;
   });
 
   Computed<bool> get isCompleted => Computed(

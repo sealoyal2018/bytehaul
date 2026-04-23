@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:bytehaul/core/injection.dart';
+import 'package:bytehaul/theme/dart_theme.dart';
+import 'package:bytehaul/theme/light_theme.dart';
 import 'package:bytehaul/views/home/home_view.dart';
 import 'package:flutter/material.dart';
 import 'package:libtorrent_flutter/libtorrent_flutter.dart';
@@ -26,9 +28,9 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Flutter Demo',
-      theme: ThemeData(
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
+      theme: appLightTheme,
+      darkTheme: appDarkTheme,
+      themeMode: ThemeMode.light,
       home: const HomeView(title: 'Flutter Demo Home Page'),
     );
   }

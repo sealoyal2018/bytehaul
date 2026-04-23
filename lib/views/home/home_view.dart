@@ -1,21 +1,12 @@
 import 'package:bytehaul/models/download_task.dart';
 import 'package:bytehaul/views/home/home_logic.dart';
+import 'package:data_table_2/data_table_2.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:signals_flutter/signals_flutter.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
   final String title;
 
   @override
@@ -32,114 +23,167 @@ class _HomeViewState extends State<HomeView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Text(widget.title),
-      ),
-      body: Watch(
-        (context) => ListView.builder(
-          padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          itemCount: logic.torrentStore.downloadTasks.value.length,
-          itemBuilder: (context, i) {
-            final task = logic.torrentStore.downloadTasks[i];
-            return _buildTaskItem(context, task);
-          },
+      body: Container(
+        padding: EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+        child: Column(
+          spacing: 10,
+          children: [
+            SizedBox(
+              child: Row(
+                spacing: 10,
+                children: [
+                  FilledButton.icon(
+                    icon: Icon(Icons.add),
+                    style: FilledButton.styleFrom(
+                      padding: EdgeInsets.symmetric(horizontal: 8),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(4.0),
+                      ),
+                      // fixedSize: Size(130, 22),
+                    ),
+                    onPressed: logic.incrementCounter,
+                    label: Text('添加种子'),
+                  ),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      padding: EdgeInsets.symmetric(horizontal: 8),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(4.0),
+                      ),
+                      side: BorderSide(color: Color(0xFFE1E4E9)),
+                      iconColor: Color(0xFF3A424A),
+                    ),
+                    icon: Icon(Icons.add),
+                    onPressed: () {},
+                    label: Text(
+                      "添加链接",
+                      style: TextStyle(color: Color(0xFF3A424A)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Watch((context) {
+                return DataTable2(
+                  columnSpacing: 12,
+                  horizontalMargin: 12,
+                  minWidth: 910,
+                  smRatio: 0.75,
+                  lmRatio: 1.5,
+                  decoration: BoxDecoration(
+                    border: BoxBorder.fromLTRB(
+                      top: BorderSide(color: Color(0xFFE1F5F8)),
+                    ),
+                  ),
+                  columns: [
+                    DataColumn2(
+                      label: Text('名称'),
+                      size: ColumnSize.L,
+                      fixedWidth: 260,
+                    ),
+                    DataColumn2(label: Text('大小')),
+                    DataColumn2(label: Text('进度')),
+                    DataColumn2(label: Text('状态')),
+                    DataColumn2(label: Text('下载速度')),
+                    DataColumn2(label: Text('上传速度')),
+                    DataColumn2(label: Text('剩余时间')),
+                  ],
+                  rows: List<DataRow>.generate(
+                    logic.torrentStore.downloadTasks.length,
+                    (index) => _buildRow(
+                      context,
+                      logic.torrentStore.downloadTasks[index],
+                    ),
+                  ),
+                );
+              }),
+            ),
+          ],
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: logic.incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
       ),
     );
   }
 
-  Widget _buildTaskItem(BuildContext build, DownloadTask downloadTask) {
-    final theme = Theme.of(context);
-    return Container(
-      margin: EdgeInsets.only(top: 10),
-      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(4),
-        border: BoxBorder.fromLTRB(
-          left: BorderSide(width: 4, color: Color(0xFFCDC6B2)),
-          top: BorderSide(color: Color(0xFFCDC6B2)),
-          right: BorderSide(color: Color(0xFFCDC6B2)),
-          bottom: BorderSide(color: Color(0xFFCDC6B2)),
+  DataRow _buildRow(BuildContext context, DownloadTask downloadTask) {
+    return DataRow(
+      cells: [
+        DataCell(
+          Watch(
+            (context) => Tooltip(
+              message: downloadTask.fileName.value,
+              child: Text(
+                downloadTask.fileName.value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ),
         ),
-      ),
-      child: Column(
-        spacing: 10,
-        children: [
-          SizedBox(
-            height: 40,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Watch((context) => Text(downloadTask.fileName.value)),
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    border: BoxBorder.all(color: Color(0xFFCDC6B2)),
-                  ),
-                  child: Row(
-                    spacing: 10,
+        DataCell(
+          Watch((context) => Text(formatBytes(downloadTask.totalBytes.value))),
+        ),
+        DataCell(
+          Container(
+            padding: EdgeInsets.only(right: 20),
+            child: downloadTask.status.value == DownloadStatus.failed
+                ? Tooltip(
+                    message: downloadTask.error.value,
+                    child: Text(
+                      downloadTask.error.value ?? '未知错误',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  )
+                : Column(
+                    spacing: 3,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      IconButton(
-                        constraints: BoxConstraints(
-                          minWidth: 20,
-                          minHeight: 20,
-                        ),
-                        iconSize: 14, // 改小这里就行
-                        onPressed: () {},
-                        icon: Icon(Icons.pause),
+                      Text(
+                        textAlign: TextAlign.start,
+                        '${(downloadTask.progress.value * 100).toStringAsFixed(2)}%',
                       ),
-                      IconButton(
-                        constraints: BoxConstraints(
-                          minWidth: 20,
-                          minHeight: 20,
-                        ),
-                        iconSize: 14, // 改小这里就行
-                        onPressed: () {},
-                        icon: Icon(Icons.folder),
-                      ),
-                      IconButton(
-                        constraints: BoxConstraints(
-                          minWidth: 20,
-                          minHeight: 20,
-                        ),
-                        iconSize: 14, // 改小这里就行
-                        onPressed: () {},
-                        icon: Icon(Icons.delete),
+                      LinearProgressIndicator(
+                        borderRadius: BorderRadius.circular(3.0),
+                        minHeight: 6,
+                        color: calcColor(downloadTask.status.value),
+                        value: downloadTask.progress.value,
                       ),
                     ],
                   ),
-                ),
-              ],
+          ),
+        ),
+        DataCell(
+          Watch(
+            (context) => Text(
+              _calcStatusString(downloadTask.status.value),
+              style: TextStyle(color: calcColor(downloadTask.status.value)),
             ),
           ),
+        ),
+        DataCell(
           Watch(
             (context) =>
-                LinearProgressIndicator(value: downloadTask.progress.value),
+                Text('${formatBytes(downloadTask.downloadRate.value)}/s'),
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Watch(
-                (context) => Text(
-                  '${formatBytes(downloadTask.downlaodedBytes.value)}/${formatBytes(downloadTask.totalBytes.value ?? 0)}',
-                ),
-              ),
-              Watch(
-                (context) => Text(
-                  '剩余时间: ${calculateDownloadTime(downloadTask.totalBytes.value ?? 0 - downloadTask.downlaodedBytes.value, downloadTask.speedBytesPerSecond.value)}  ↓${formatBytes(downloadTask.speedBytesPerSecond.value)}/s  §${downloadTask.peerNumbers.value}',
-                ),
-              ),
-            ],
+        ),
+        DataCell(
+          Watch(
+            (context) =>
+                Text('${formatBytes(downloadTask.uploadRate.value)}/s'),
           ),
-        ],
-      ),
+        ),
+        DataCell(
+          Text(
+            calculateDownloadTime(
+              downloadTask.totalBytes.value -
+                  downloadTask.downlaodedBytes.value,
+              downloadTask.downloadRate.value,
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -168,12 +212,40 @@ class _HomeViewState extends State<HomeView> {
     int seconds = remainingSeconds % 60;
 
     // 按规则拼接格式
-    if (hours > 0) {
-      return '${hours}h${minutes}m${seconds}s';
-    } else if (minutes > 0) {
-      return '${minutes}m${seconds}s';
-    } else {
-      return '${seconds}s';
+    return '$hours:$minutes:$seconds';
+  }
+
+  static Color calcColor(DownloadStatus status) {
+    if (status == DownloadStatus.completed) {
+      return Color(0xFF39B158);
     }
+    if (status == DownloadStatus.downloading) {
+      return Color(0xFF307AF8);
+    }
+    if (status == DownloadStatus.failed) {
+      return Color(0xFFF14C4C);
+    }
+
+    return Color(0xFF5C6471); // #54585B
+  }
+
+  static String _calcStatusString(DownloadStatus status) {
+    if (status == DownloadStatus.completed) {
+      return "已完成";
+    }
+    if (status == DownloadStatus.downloading) {
+      return "下载中";
+    }
+    if (status == DownloadStatus.failed) {
+      return "失败";
+    }
+    if (status == DownloadStatus.paused) {
+      return "暂停";
+    }
+    if (status == DownloadStatus.paused) {
+      return "已取消";
+    }
+
+    return "待处理"; // #54585B
   }
 }

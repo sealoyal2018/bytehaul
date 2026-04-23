@@ -28,7 +28,8 @@ class TorrentStore {
             print('持续下载文件.........');
             batch((){
               downloadTask.downlaodedBytes.value = t.totalDone;
-              downloadTask.speedBytesPerSecond.value = t.downloadRate;
+              downloadTask.downloadRate.value = t.downloadRate;
+              downloadTask.uploadRate.value = t.uploadRate;
               downloadTask.peerNumbers.value = t.numPeers;
             });
           }
