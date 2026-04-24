@@ -25,6 +25,7 @@ class NewTorrentTaskView extends StatelessWidget {
               child: TextField(
                 onChanged: logic.setTorrentPath,
                 decoration: InputDecoration(
+                  suffix: TextButton(onPressed: () {}, child: Text('选择')),
                   isDense: true,
                   contentPadding: EdgeInsets.symmetric(
                     horizontal: 4,

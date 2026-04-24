@@ -34,7 +34,7 @@ class _HomeViewState extends State<HomeView> {
                 children: [
                   FilledButton.icon(
                     icon: Icon(Icons.add),
-                    onPressed: logic.incrementCounter,
+                    onPressed: logic.newTorrentHandle,
                     label: Text('添加种子'),
                   ),
                   OutlinedButton.icon(

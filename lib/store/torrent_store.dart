@@ -54,4 +54,16 @@ class TorrentStore {
     downloadTasks.add(newDownloadTask);
   }
 
+  void addTorrent(String filePath){
+    final id = _engine.addTorrentFile(filePath);
+    final newDownloadTask = DownloadTask();
+    newDownloadTask.id.value = id;
+    newDownloadTask.createdAt.value = DateTime.now();
+    newDownloadTask.kind.value = TaskKind.torrent;
+    newDownloadTask.url.value = filePath;
+    newDownloadTask.fileName.value = "正在获取元数据...";
+    newDownloadTask.status.value = DownloadStatus.pending;
+    downloadTasks.add(newDownloadTask);
+  }
+
 }
