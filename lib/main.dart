@@ -2,15 +2,15 @@ import 'dart:io';
 
 import 'package:bytehaul/core/app_color.dart';
 import 'package:bytehaul/core/injection.dart';
-import 'package:bytehaul/theme/dart_theme.dart';
-import 'package:bytehaul/theme/light_theme.dart';
 import 'package:bytehaul/views/home/home_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:libtorrent_flutter/libtorrent_flutter.dart';
+import 'package:window_manager/window_manager.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await windowManager.ensureInitialized();
   await LibtorrentFlutter.init(
     defaultSavePath:
         '${Directory.current.path}${Platform.pathSeparator}downloads',
@@ -19,6 +19,19 @@ void main() async {
   );
 
   await Injection.ensureInitialized();
+
+  WindowOptions windowOptions = WindowOptions(
+    size: Size(1100, 650),
+    center: true,
+    backgroundColor: Colors.transparent,
+    skipTaskbar: false,
+    titleBarStyle: TitleBarStyle.hidden,
+    minimumSize: Size(330, 180),
+  );
+  windowManager.waitUntilReadyToShow(windowOptions, () async {
+    await windowManager.show();
+    await windowManager.focus();
+  });
   runApp(const MyApp());
 }
 
@@ -31,7 +44,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: '字节搬运',
+      title: '字节搬运师',
       themeMode: ThemeMode.light,
       theme: ThemeData(
         colorScheme: ColorScheme.light(

@@ -16,23 +16,63 @@ class TorrentStore {
         if (downloadTask == null) {
           continue;
         }
+
+        if (t.state == TorrentState.allocating) {
+          if (t.totalDone == t.totalWanted) {
+            batch(() {
+              downloadTask.status.value = DownloadStatus.completed;
+              downloadTask.downloadRate.value = 0;
+              downloadTask.downlaodedBytes.value = t.totalDone;
+              downloadTask.uploadRate.value = 0;
+              downloadTask.updatedAt.value = DateTime.now();
+            });
+            _engine.removeTorrent(t.id);
+            _engine.disposeTorrent(t.id);
+          } else {
+            downloadTask.downlaodedBytes.value = t.totalDone;
+          }
+          return;
+        }
+
         if (t.state == TorrentState.finished) {
-          if (downloadTask.status.value == DownloadStatus.pending) {
+          if (t.isPaused) {
+            batch(() {
+              downloadTask.status.value = DownloadStatus.paused;
+              downloadTask.downlaodedBytes.value = 0;
+              downloadTask.uploadRate.value = 0;
+              downloadTask.updatedAt.value = DateTime.now();
+            });
+            return;
+          }
+          if (downloadTask.status.value == DownloadStatus.pending ||
+              downloadTask.status.value == DownloadStatus.paused) {
             print("解析元数据完成,首次下载文件....");
             batch(() {
               downloadTask.status.value = DownloadStatus.downloading;
               downloadTask.fileName.value = t.name;
               downloadTask.totalBytes.value = t.totalWanted;
             });
-          }else {
+          } else {
             print('持续下载文件.........');
-            batch((){
+            batch(() {
               downloadTask.downlaodedBytes.value = t.totalDone;
               downloadTask.downloadRate.value = t.downloadRate;
               downloadTask.uploadRate.value = t.uploadRate;
               downloadTask.peerNumbers.value = t.numPeers;
+              downloadTask.updatedAt.value = DateTime.now();
             });
           }
+        }
+
+        if (t.state == TorrentState.error) {
+          batch(() {
+            downloadTask.error.value = t.errorMsg;
+            downloadTask.updatedAt.value = DateTime.now();
+            downloadTask.status.value = DownloadStatus.failed;
+          });
+          _engine.removeTorrent(t.id);
+          _engine.disposeTorrent(t.id);
+          return;
         }
 
         debugPrint(
@@ -54,7 +94,7 @@ class TorrentStore {
     downloadTasks.add(newDownloadTask);
   }
 
-  void addTorrent(String filePath){
+  void addTorrent(String filePath) {
     final id = _engine.addTorrentFile(filePath);
     final newDownloadTask = DownloadTask();
     newDownloadTask.id.value = id;
@@ -66,4 +106,16 @@ class TorrentStore {
     downloadTasks.add(newDownloadTask);
   }
 
+  void resume(int id) {
+    _engine.resumeTorrent(id);
+  }
+
+  void pause(int id) {
+    _engine.pauseTorrent(id);
+  }
+
+  void remove(int id) {
+    _engine.removeTorrent(id, deleteFiles: true);
+    downloadTasks.removeWhere((e) => e.id.value == id);
+  }
 }

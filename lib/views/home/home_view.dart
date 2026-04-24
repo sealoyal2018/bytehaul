@@ -4,6 +4,7 @@ import 'package:data_table_2/data_table_2.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:signals_flutter/signals_flutter.dart';
+import 'package:window_manager/window_manager.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({super.key, required this.title});
@@ -22,65 +23,112 @@ class _HomeViewState extends State<HomeView> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      body: Container(
-        padding: EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-        child: Column(
-          spacing: 10,
-          children: [
-            SizedBox(
-              child: Row(
+      body: Column(
+        children: [
+          SizedBox(
+            height: 30,
+            child: WindowCaption(
+              title: Text(
+                '字节搬运师',
+                style: theme.textTheme.titleMedium!.copyWith(
+                  color: Color(0xFF646A71),
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: Container(
+              padding: EdgeInsets.only(left: 20, right: 20, top: 5, bottom: 15),
+              child: Column(
                 spacing: 10,
                 children: [
-                  FilledButton.icon(
-                    icon: Icon(Icons.add),
-                    onPressed: logic.newTorrentHandle,
-                    label: Text('添加种子'),
+                  SizedBox(
+                    child: Row(
+                      spacing: 10,
+                      children: [
+                        FilledButton.icon(
+                          icon: Icon(Icons.add),
+                          onPressed: logic.newTorrentHandle,
+                          label: Text('添加种子'),
+                        ),
+                        OutlinedButton.icon(
+                          icon: Icon(Icons.add),
+                          onPressed: logic.newMangetLinkHandle,
+                          label: Text("添加链接"),
+                        ),
+                      ],
+                    ),
                   ),
-                  OutlinedButton.icon(
-                    icon: Icon(Icons.add),
-                    onPressed: logic.newMangetLinkHandle,
-                    label: Text("添加链接"),
+                  Expanded(
+                    child: Watch((context) {
+                      return DataTable2(
+                        columnSpacing: 12,
+                        horizontalMargin: 12,
+                        minWidth: 910,
+                        smRatio: 0.75,
+                        lmRatio: 1.5,
+                        showCheckboxColumn: false,
+                        decoration: BoxDecoration(
+                          border: BoxBorder.fromLTRB(
+                            top: BorderSide(color: Color(0xFFE1F5F8)),
+                          ),
+                        ),
+                        columns: [
+                          DataColumn2(
+                            label: Text('名称'),
+                            size: ColumnSize.L,
+                            minWidth: 260,
+                          ),
+                          DataColumn2(
+                            label: Text('大小'),
+                            fixedWidth: 80,
+                            size: ColumnSize.S,
+                          ),
+                          DataColumn2(
+                            label: Text('进度'),
+                            minWidth: 150,
+                            size: ColumnSize.M,
+                          ),
+                          DataColumn2(
+                            label: Text('状态'),
+                            fixedWidth: 80,
+                            size: ColumnSize.S,
+                          ),
+                          DataColumn2(
+                            label: Text('下载速度'),
+                            fixedWidth: 100,
+                            size: ColumnSize.S,
+                          ),
+                          DataColumn2(
+                            label: Text('上传速度'),
+                            fixedWidth: 100,
+                            size: ColumnSize.S,
+                          ),
+                          DataColumn2(
+                            label: Text('剩余时间'),
+                            fixedWidth: 110,
+                            size: ColumnSize.S,
+                          ),
+                          DataColumn2(
+                            label: Text('操作'),
+                            fixedWidth: 210,
+                            size: ColumnSize.L,
+                          ),
+                        ],
+                        rows: List<DataRow>.generate(
+                          logic.torrentStore.downloadTasks.length,
+                          (index) => _buildRow(context, index),
+                        ),
+                      );
+                    }),
                   ),
                 ],
               ),
             ),
-            Expanded(
-              child: Watch((context) {
-                return DataTable2(
-                  columnSpacing: 12,
-                  horizontalMargin: 12,
-                  minWidth: 910,
-                  smRatio: 0.75,
-                  lmRatio: 1.5,
-                  showCheckboxColumn: false,
-                  decoration: BoxDecoration(
-                    border: BoxBorder.fromLTRB(
-                      top: BorderSide(color: Color(0xFFE1F5F8)),
-                    ),
-                  ),
-                  columns: [
-                    DataColumn2(
-                      label: Text('名称'),
-                      size: ColumnSize.L,
-                      fixedWidth: 260,
-                    ),
-                    DataColumn2(label: Text('大小')),
-                    DataColumn2(label: Text('进度')),
-                    DataColumn2(label: Text('状态')),
-                    DataColumn2(label: Text('下载速度')),
-                    DataColumn2(label: Text('上传速度')),
-                    DataColumn2(label: Text('剩余时间')),
-                  ],
-                  rows: List<DataRow>.generate(
-                    logic.torrentStore.downloadTasks.length,
-                    (index) => _buildRow(context, index),
-                  ),
-                );
-              }),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -118,10 +166,12 @@ class _HomeViewState extends State<HomeView> {
             child: downloadTask.status.value == DownloadStatus.failed
                 ? Tooltip(
                     message: downloadTask.error.value,
-                    child: Text(
-                      downloadTask.error.value ?? '未知错误',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    child: Watch(
+                      (context) => Text(
+                        downloadTask.error.value ?? '未知错误',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   )
                 : Column(
@@ -129,15 +179,19 @@ class _HomeViewState extends State<HomeView> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        textAlign: TextAlign.start,
-                        '${(downloadTask.progress.value * 100).toStringAsFixed(2)}%',
+                      Watch(
+                        (context) => Text(
+                          textAlign: TextAlign.start,
+                          '${(downloadTask.progress.value * 100).toStringAsFixed(2)}%',
+                        ),
                       ),
-                      LinearProgressIndicator(
-                        borderRadius: BorderRadius.circular(3.0),
-                        minHeight: 6,
-                        color: calcColor(downloadTask.status.value),
-                        value: downloadTask.progress.value,
+                      Watch(
+                        (context) => LinearProgressIndicator(
+                          borderRadius: BorderRadius.circular(3.0),
+                          minHeight: 6,
+                          color: calcColor(downloadTask.status.value),
+                          value: downloadTask.progress.value,
+                        ),
                       ),
                     ],
                   ),
@@ -163,13 +217,31 @@ class _HomeViewState extends State<HomeView> {
                 Text('${formatBytes(downloadTask.uploadRate.value)}/s'),
           ),
         ),
+        DataCell(Text(calculateDownloadTime(downloadTask))),
         DataCell(
-          Text(
-            calculateDownloadTime(
-              downloadTask.totalBytes.value -
-                  downloadTask.downlaodedBytes.value,
-              downloadTask.downloadRate.value,
-            ),
+          Row(
+            children: [
+              if (downloadTask.status.value == DownloadStatus.paused)
+                Watch(
+                  (context) => IconButton(
+                    icon: Icon(Icons.run_circle),
+                    onPressed: () => logic.resume(downloadTask.id.value),
+                  ),
+                ),
+
+              if (downloadTask.status.value == DownloadStatus.downloading)
+                Watch(
+                  (context) => IconButton(
+                    icon: Icon(Icons.pause_circle),
+                    onPressed: () => logic.pause(downloadTask.id.value),
+                  ),
+                ),
+              IconButton(
+                icon: Icon(Icons.delete),
+                color: Colors.red,
+                onPressed: () => logic.remove(downloadTask.id.value),
+              ),
+            ],
           ),
         ),
       ],
@@ -185,14 +257,18 @@ class _HomeViewState extends State<HomeView> {
     return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
   }
 
-  static String calculateDownloadTime(int fileSize, int downloadSpeed) {
-    // 防御性判断：速度为0直接返回无限时长
-    if (downloadSpeed <= 0) {
-      return "下载速度异常";
+  static String calculateDownloadTime(DownloadTask downloadTask) {
+    if (downloadTask.status.value != DownloadStatus.downloading) {
+      return "-";
     }
 
+    int total = downloadTask.totalBytes.value;
+    int done = downloadTask.downlaodedBytes.value;
+    int downloadSpeed = downloadTask.downloadRate.value;
+    final size = total - done;
+
     // 计算总剩余秒数
-    int totalSeconds = fileSize ~/ downloadSpeed;
+    int totalSeconds = size ~/ downloadSpeed;
 
     // 整除计算时分秒
     int hours = totalSeconds ~/ 3600;

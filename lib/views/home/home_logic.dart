@@ -1,6 +1,5 @@
 import 'package:bytehaul/store/torrent_store.dart';
 import 'package:bytehaul/views/new_magnet_link/new_magnet_link_view.dart';
-import 'package:bytehaul/views/new_torrent_task/new_torrent_task_view.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get_it/get_it.dart';
@@ -44,5 +43,17 @@ class HomeLogic {
       clickMaskDismiss: false,
       builder: (context) => NewMagnetLinkView(),
     );
+  }
+
+  void resume(int id) {
+    torrentStore.resume(id);
+  }
+
+  void pause(int id) {
+    torrentStore.pause(id);
+  }
+
+  void remove(int id) {
+    torrentStore.remove(id);
   }
 }
