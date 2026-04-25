@@ -18,7 +18,14 @@ class _HomeViewState extends State<HomeView> {
   final logic = GetIt.I<HomeLogic>();
   @override
   void initState() {
+    logic.initState();
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    logic.onDispose();
+    super.dispose();
   }
 
   @override
@@ -221,6 +228,13 @@ class _HomeViewState extends State<HomeView> {
         DataCell(
           Row(
             children: [
+              if (downloadTask.status.value == DownloadStatus.cancelled)
+                Watch(
+                  (context) => IconButton(
+                    icon: Icon(Icons.refresh),
+                    onPressed: () => logic.start(downloadTask.id.value),
+                  ),
+                ),
               if (downloadTask.status.value == DownloadStatus.paused)
                 Watch(
                   (context) => IconButton(
@@ -228,7 +242,6 @@ class _HomeViewState extends State<HomeView> {
                     onPressed: () => logic.resume(downloadTask.id.value),
                   ),
                 ),
-
               if (downloadTask.status.value == DownloadStatus.downloading)
                 Watch(
                   (context) => IconButton(

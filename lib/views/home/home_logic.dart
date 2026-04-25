@@ -4,11 +4,30 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get_it/get_it.dart';
 import 'package:signals_flutter/signals_core.dart';
+import 'package:window_manager/window_manager.dart';
 
-class HomeLogic {
+class HomeLogic with WindowListener {
   final count = Signal(0);
   final torrentStore = GetIt.I<TorrentStore>();
   final selectedRowIndex = Signal<int?>(null);
+
+  Future<void> initState() async {
+    windowManager.addListener(this);
+    await windowManager.setPreventClose(true);
+  }
+
+  Future<void> onDispose() async {
+    windowManager.removeListener(this);
+  }
+
+  @override
+  void onWindowClose() async {
+    bool isPreventClose = await windowManager.isPreventClose();
+    if (isPreventClose) {
+      await torrentStore.onSave();
+      await windowManager.destroy();
+    }
+  }
 
   void incrementCounter() {
     final url =
@@ -55,5 +74,9 @@ class HomeLogic {
 
   void remove(int id) {
     torrentStore.remove(id);
+  }
+
+  void start(int id) async {
+    await torrentStore.startTask(id);
   }
 }

@@ -46,6 +46,8 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: '字节搬运师',
       themeMode: ThemeMode.light,
+      showSemanticsDebugger: false,
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.light(
           primary: AppLightColor.activeBeginColor,

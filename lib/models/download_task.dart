@@ -1,6 +1,9 @@
+import 'package:bytehaul/database/entities/torrent_entity.dart';
+import 'package:libtorrent_flutter/libtorrent_flutter.dart';
 import 'package:signals_flutter/signals_core.dart';
 
 class DownloadTask {
+  final int entityId;
   final id = Signal<int>(0);
   final url = Signal<String>('');
   final savePath = Signal<String>('');
@@ -27,6 +30,28 @@ class DownloadTask {
         status.value == DownloadStatus.cancelled ||
         status.value == DownloadStatus.failed,
   );
+
+  DownloadTask({required this.entityId});
+
+  factory DownloadTask.fromTorrentEntity(TorrentEntity entity) {
+    DownloadTask downloadTask = DownloadTask(entityId: entity.id!);
+    downloadTask.id.value = entity.tid;
+    downloadTask.url.value = entity.url;
+    downloadTask.savePath.value = entity.savePath;
+    downloadTask.fileName.value = entity.name;
+    downloadTask.downlaodedBytes.value = entity.totalDone;
+    downloadTask.totalBytes.value = entity.totalWanted;
+    downloadTask.uploadRate.value = 0;
+    downloadTask.downloadRate.value = 0;
+    downloadTask.peerNumbers.value = 0;
+    downloadTask.createdAt.value = entity.createAt;
+    downloadTask.updatedAt.value = entity.updatedAt;
+    downloadTask.kind.value = entity.kind;
+    downloadTask.status.value = entity.isFinished
+        ? DownloadStatus.completed
+        : DownloadStatus.cancelled;
+    return downloadTask;
+  }
 }
 
 enum DownloadStatus {

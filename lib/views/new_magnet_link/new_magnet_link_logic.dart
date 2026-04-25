@@ -20,7 +20,7 @@ class NewMagnetLinkLogic {
       await SmartDialog.showToast('请填写Magnet链接');
       return;
     }
-    _store.addMagnet(link.value!);
+    await _store.addMagnet(link.value!);
     await SmartDialog.dismiss(result: true);
   }
 }
